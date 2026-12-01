@@ -74,48 +74,13 @@ jobs:
     steps:
 
 
-    - name: 清理旧运行记录
-
-      uses: actions/github-script@v8
-
+    - name: Delete workflow runs
+      uses: Mattraks/delete-workflow-runs@v2
       with:
-
-        script: |
-
-          const runs = await github.rest.actions.listWorkflowRunsForRepo({
-
-            owner: context.repo.owner,
-
-            repo: context.repo.repo,
-
-            per_page: 100
-
-          });
-
-
-          const keep = 1;
-
-
-          const oldRuns = runs.data.workflow_runs.slice(keep);
-
-
-          for (const run of oldRuns) {
-
-            console.log(
-              `删除: ${run.id}`
-            );
-
-
-            await github.rest.actions.deleteWorkflowRun({
-
-              owner: context.repo.owner,
-
-              repo: context.repo.repo,
-
-              run_id: run.id
-
-            });
-
-          }
+        token: ${{ github.token }}
+        repository: ${{ github.repository }}
+        retain_days: 1
+        keep_minimum_runs: 1
+        delete_run_by_conclusion_pattern: success
     - name: keep alive action
       uses: efrecon/gh-action-keepalive@main # using the workflow with default settings
